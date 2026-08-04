@@ -1,0 +1,21 @@
+courses,task_order,title,deadlines,urgent
+C Programming,1,Write a program to check whether a number is even or odd.,3days,FALSE
+C Programming,2, Write a program to find the largest of three numbers.,3days,FALSE
+C Programming,3,Write a program to calculate the factorial of a number.,3days,FALSE
+C Programming,4,Write a program to check whether a number is prime or not.,3days,FALSE
+C Programming,5,Write a program to sort an array using Bubble Sort.,3days,FALSE
+C++ Programming,1,Write a C++ program to create a Student class and display student details.,3days,FALSE
+C++ Programming,2,Write a C++ program to demonstrate constructor and destructor.,3days,FALSE
+C++ Programming,3,Write a C++ program to perform addition of two numbers using a function.,3days,FALSE
+C++ Programming,4,Write a C++ program to demonstrate function overloading.,3days,FALSE
+C++ Programming,5,Write a C++ program to implement single inheritance using a Person and Student class.,3days,FALSE
+Java Programming,1,"Write a Java program to print ""Hello, World!"".",3days,FALSE
+Java Programming,2,Write a Java program to find the largest of three numbers.,3days,FALSE
+Java Programming,3,Write a Java program to check whether a number is prime or not.,3days,FALSE
+Java Programming,4,Write a Java program to create a Student class and display student details using objects.,3days,FALSE
+Java Programming,5,Write a Java program to demonstrate inheritance using Person and Student classes.,3days,FALSE
+Database Management System,1,"Create a Student table with fields: Student_ID, Name, Department, and Marks.",3days,FALSE
+Database Management System,2,Insert 5 student records into the Student table.,3days,FALSE
+Database Management System,3,Display all student records using the SELECT statement.,3days,FALSE
+Database Management System,4,Update the marks of a student using the UPDATE statement.,3days,FALSE
+Database Management System,5,Delete a student record using the DELETE statement.,3days,FALSE

@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ganishka Academy - Deadlines Dashboard</title>
+    <style>
+        :root {
+            --bg-canvas: #F5F2EB; --surface-card: #EADBC8; --surface-card-border: #D7C4B7;
+            --surface-nested: #F5F2EB; --text-primary: #4A3933; --text-secondary: #7A6860;
+            --accent-primary: #9F735B; --accent-hover: #352824; 
+            --status-valid: #3E4E2B; --status-urgent: #A94442;
+            --shadow-sm: 0 2px 8px rgba(74, 57, 51, 0.05);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+        body { background-color: var(--bg-canvas); color: var(--text-primary); min-height: 100vh; -webkit-font-smoothing: antialiased; }
+        
+        .dashboard-container { display: flex; min-height: 100vh; }
+        
+        .sidebar { width: 260px; background-color: var(--text-primary); color: var(--bg-canvas); padding: 2rem 1.5rem; display: flex; flex-direction: column; flex-shrink: 0; }
+        .logo-area h2 { font-size: 1.35rem; margin-bottom: 2.5rem; color: var(--surface-card); letter-spacing: -0.3px; }
+        .nav-links a { display: block; color: var(--surface-card); text-decoration: none; padding: 0.85rem 1rem; margin-bottom: 0.4rem; border-radius: 8px; font-weight: 500; font-size: 0.925rem; transition: all 0.2s ease; }
+        .nav-links a:hover, .nav-links a.active { background-color: var(--accent-primary); color: var(--bg-canvas); }
+        
+        .main-app-wrapper { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+        
+        .floating-top-bar { position: fixed; top: 18px; right: 28px; z-index: 1000; }
+        .floating-profile-pill { display: flex; align-items: center; gap: 0.8rem; background-color: var(--surface-card); padding: 0.45rem 0.9rem; border-radius: 30px; border: 1px solid var(--surface-card-border); cursor: pointer; box-shadow: var(--shadow-sm); }
+        .mini-avatar { width: 34px; height: 34px; background-color: var(--accent-primary); color: var(--bg-canvas); border-radius: 50%; display: flex; justify-content: center; align-items: center; font-weight: 700; font-size: 0.85rem; }
+        .profile-name { font-weight: 600; color: var(--text-primary); font-size: 0.875rem; }
+
+        .main-content { flex: 1; padding: 3rem 2.5rem; padding-top: 5.5rem; display: flex; flex-direction: column; gap: 1.5rem; }
+        .top-header { margin-bottom: 0.5rem; }
+        .top-header h1 { font-size: 1.85rem; letter-spacing: -0.3px; margin-bottom: 0.4rem; }
+        .top-header p { color: var(--text-secondary); font-size: 0.95rem; }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; max-width: 800px; }
+        .stat-card { background-color: var(--surface-card); border: 1px solid var(--surface-card-border); padding: 1.25rem; border-radius: 12px; text-align: center; box-shadow: var(--shadow-sm); }
+        .stat-card h2 { font-size: 2rem; color: var(--accent-primary); font-weight: 800; margin-bottom: 0.2rem; }
+        .stat-card.urgent h2 { color: var(--status-urgent); }
+        .stat-card.completed h2 { color: var(--status-valid); }
+        .stat-card p { font-size: 0.85rem; color: var(--text-secondary); font-weight: 600; }
+
+        .card { background-color: var(--surface-card); border: 1px solid var(--surface-card-border); border-radius: 14px; padding: 1.75rem; max-width: 800px; box-shadow: var(--shadow-sm); }
+        .card-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--surface-card-border); padding-bottom: 0.8rem; margin-bottom: 1.25rem; }
+        .card-header h3 { font-size: 1.1rem; color: var(--text-primary); }
+
+        .filter-pills { display: flex; gap: 0.5rem; }
+        .filter-btn { background-color: var(--surface-nested); border: 1px solid var(--surface-card-border); color: var(--text-primary); padding: 0.35rem 0.8rem; border-radius: 20px; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+        .filter-btn.active, .filter-btn:hover { background-color: var(--accent-primary); color: var(--bg-canvas); }
+
+        .deadline-grid { display: flex; flex-direction: column; gap: 1rem; }
+        .deadline-card { display: flex; justify-content: space-between; align-items: center; background-color: var(--surface-nested); padding: 1rem 1.25rem; border-radius: 10px; border-left: 5px solid var(--accent-primary); border-top: 1px solid rgba(215, 196, 183, 0.4); border-right: 1px solid rgba(215, 196, 183, 0.4); border-bottom: 1px solid rgba(215, 196, 183, 0.4); }
+        .deadline-card.urgent { border-left-color: var(--status-urgent); }
+        .deadline-card.completed { border-left-color: var(--status-valid); opacity: 0.85; }
+        .deadline-card.locked { opacity: 0.5; filter: grayscale(40%); }
+        
+        .deadline-details h4 { font-size: 0.975rem; color: var(--text-primary); margin-bottom: 0.25rem; font-weight: 700; }
+        .deadline-details p { font-size: 0.825rem; color: var(--text-secondary); }
+
+        .time-box { text-align: right; }
+        .countdown-badge { font-size: 0.775rem; padding: 0.35rem 0.75rem; border-radius: 20px; font-weight: 700; color: #FFFFFF; background-color: var(--accent-primary); display: inline-block; margin-bottom: 0.25rem; }
+        .countdown-badge.urgent { background-color: var(--status-urgent); }
+        .countdown-badge.done { background-color: var(--status-valid); }
+        .countdown-badge.locked-badge { background-color: var(--text-secondary); }
+        .date-text { display: block; font-size: 0.775rem; color: var(--text-secondary); font-weight: 500; }
+        
+        .no-deadlines { text-align: center; color: var(--text-secondary); padding: 2rem 0; font-weight: 500; }
+        .no-deadlines a { color: var(--accent-primary); font-weight: 700; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <div class="logo-area"><h2>Ganishka Academy</h2></div>
+            <nav class="nav-links">
+                <a href="dashboard.html">Dashboard</a>
+                <a href="tasks.html">My Tasks</a>
+                <a href="deadlines.html" class="active">Deadlines</a>
+                <a href="progress.html">Progress Report</a>
+                <a href="profile.html">Student Profile</a>
+            </nav>
+        </aside>
+
+        <div class="main-app-wrapper">
+            <div class="floating-top-bar">
+                <div class="floating-profile-pill" onclick="window.location.href='profile.html'">
+                    <div class="mini-avatar" id="navAvatar">--</div>
+                    <span class="profile-name" id="navName">Student Profile</span>
+                </div>
+            </div>
+
+            <main class="main-content">
+                <header class="top-header">
+                    <h1>⏰ Deadlines Dashboard</h1>
+                    <p>Real-time countdown and priority monitoring for upcoming task submissions.</p>
+                </header>
+
+                <div class="stats-grid">
+                    <div class="stat-card urgent">
+                        <h2 id="urgentCount">0</h2>
+                        <p>Active & Urgent</p>
+                    </div>
+                    <div class="stat-card">
+                        <h2 id="upcomingCount">0</h2>
+                        <p>Active Tasks Remaining</p>
+                    </div>
+                    <div class="stat-card completed">
+                        <h2 id="completedCount">0</h2>
+                        <p>Submitted On Time</p>
+                    </div>
+                </div>
+
+                <section class="card">
+                    <div class="card-header">
+                        <h3>📌 Active Tasks Timeline</h3>
+                        <div class="filter-pills">
+                            <button class="filter-btn active" onclick="filterDeadlines('all', this)">All</button>
+                            <button class="filter-btn" onclick="filterDeadlines('urgent', this)">Urgent</button>
+                            <button class="filter-btn" onclick="filterDeadlines('upcoming', this)">Upcoming</button>
+                            <button class="filter-btn" onclick="filterDeadlines('completed', this)">Completed</button>
+                        </div>
+                    </div>
+
+                    <div class="deadline-grid" id="deadlinesContainer">
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <script src="tasks.js"></script>
+
+    <script>
+        let currentFilter = 'all';
+
+        window.onload = function() {
+            const username = localStorage.getItem('studentUsername');
+            const role = localStorage.getItem('activeRole');
+
+            if (!username || role !== 'student') {
+                window.location.href = "dashboard.html";
+                return;
+            }
+
+            // ONLY PULL DATA FOR THE LOGGED IN USERNAME
+            const first = localStorage.getItem('studentFirstName_' + username) || username;
+            const last = localStorage.getItem('studentLastName_' + username) || "";
+
+            const initials = ((first[0] || "S") + (last.trim()[0] || "")).toUpperCase();
+            document.getElementById('navName').innerText = (first + " " + last).trim();
+            document.getElementById('navAvatar').innerText = initials;
+
+            updateDashboardMetrics();
+            renderDeadlines('all');
+        };
+
+        function getTasksData() {
+            const username = localStorage.getItem('studentUsername');
+            return JSON.parse(localStorage.getItem('studentTasksList_' + username) || "[]");
+        }
+
+        function updateDashboardMetrics() {
+            const tasks = getTasksData();
+            
+            const urgent = tasks.filter(t => !t.completed && t.unlocked && t.urgent).length;
+            const upcoming = tasks.filter(t => !t.completed && t.unlocked).length;
+            const completed = tasks.filter(t => t.completed).length;
+
+            document.getElementById('urgentCount').innerText = urgent;
+            document.getElementById('upcomingCount').innerText = upcoming;
+            document.getElementById('completedCount').innerText = completed;
+        }
+
+        function renderDeadlines(filter) {
+            currentFilter = filter;
+            const container = document.getElementById('deadlinesContainer');
+            container.innerHTML = '';
+            
+            const tasks = getTasksData();
+
+            if (tasks.length === 0) {
+                container.innerHTML = `
+                    <div class="no-deadlines">
+                        No courses assigned yet! Head to the <a href="dashboard.html">Dashboard</a> to pick a course.
+                    </div>`;
+                return;
+            }
+
+            const filteredTasks = tasks.filter(t => {
+                if (filter === 'urgent') return !t.completed && t.unlocked && t.urgent;
+                if (filter === 'upcoming') return !t.completed && t.unlocked;
+                if (filter === 'completed') return t.completed;
+                return true;
+            });
+
+            if (filteredTasks.length === 0) {
+                container.innerHTML = `
+                    <div class="no-deadlines">
+                        No tasks match this filter. Check <a href="tasks.html">My Tasks</a> to continue working!
+                    </div>`;
+                return;
+            }
+
+            filteredTasks.forEach(item => {
+                const card = document.createElement('div');
+                
+                let cardClass = 'deadline-card';
+                let badgeClass = 'countdown-badge';
+                let statusText = `${item.deadline} Remaining`;
+
+                if (item.completed) {
+                    cardClass += ' completed';
+                    badgeClass += ' done';
+                    statusText = 'Submitted ✓';
+                } else if (!item.unlocked) {
+                    cardClass += ' locked';
+                    badgeClass += ' locked-badge';
+                    statusText = '🔒 Locked';
+                } else if (item.urgent) {
+                    cardClass += ' urgent';
+                    badgeClass += ' urgent';
+                    statusText = `Due Soon (${item.deadline})`;
+                }
+
+                card.className = cardClass;
+
+                card.innerHTML = `
+                    <div class="deadline-details">
+                        <h4>Task ${item.order}: ${item.title}</h4>
+                        <p>Course: <strong>${item.course}</strong></p>
+                    </div>
+                    <div class="time-box">
+                        <span class="${badgeClass}">${statusText}</span>
+                        <span class="date-text">${item.completed ? 'Status: Complete' : (item.unlocked ? 'Status: In Progress' : 'Status: Prerequisite Required')}</span>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function filterDeadlines(type, btn) {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderDeadlines(type);
+        }
+    </script>
+</body>
+</html>

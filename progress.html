@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ganishka Academy - Progress Report</title>
+    <style>
+        :root {
+            --bg-canvas: #F5F2EB; --surface-card: #EADBC8; --surface-card-border: #D7C4B7;
+            --surface-nested: #F5F2EB; --text-primary: #4A3933; --text-secondary: #7A6860;
+            --accent-primary: #9F735B; --accent-hover: #352824; --status-valid: #3E4E2B;
+            --shadow-sm: 0 2px 8px rgba(74, 57, 51, 0.05);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+        body { background-color: var(--bg-canvas); color: var(--text-primary); min-height: 100vh; -webkit-font-smoothing: antialiased; }
+        
+        .dashboard-container { display: flex; min-height: 100vh; }
+        .sidebar { width: 260px; background-color: var(--text-primary); color: var(--bg-canvas); padding: 2rem 1.5rem; display: flex; flex-direction: column; flex-shrink: 0; }
+        .logo-area h2 { font-size: 1.35rem; margin-bottom: 2.5rem; color: var(--surface-card); letter-spacing: -0.3px; }
+        .nav-links a { display: block; color: var(--surface-card); text-decoration: none; padding: 0.85rem 1rem; margin-bottom: 0.4rem; border-radius: 8px; font-weight: 500; font-size: 0.925rem; transition: all 0.2s ease; }
+        .nav-links a:hover, .nav-links a.active { background-color: var(--accent-primary); color: var(--bg-canvas); }
+        
+        .main-app-wrapper { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+        
+        .floating-top-bar { position: fixed; top: 18px; right: 28px; z-index: 1000; }
+        .floating-profile-pill { display: flex; align-items: center; gap: 0.8rem; background-color: var(--surface-card); padding: 0.45rem 0.9rem; border-radius: 30px; border: 1px solid var(--surface-card-border); cursor: pointer; box-shadow: var(--shadow-sm); }
+        .mini-avatar { width: 34px; height: 34px; background-color: var(--accent-primary); color: var(--bg-canvas); border-radius: 50%; display: flex; justify-content: center; align-items: center; font-weight: 700; font-size: 0.85rem; }
+        .profile-name { font-weight: 600; color: var(--text-primary); font-size: 0.875rem; }
+
+        .main-content { flex: 1; padding: 3rem 2.5rem; padding-top: 5.5rem; display: flex; flex-direction: column; gap: 1.5rem; }
+        .top-header { margin-bottom: 0.5rem; }
+        .top-header h1 { font-size: 1.85rem; letter-spacing: -0.3px; margin-bottom: 0.4rem; }
+        .top-header p { color: var(--text-secondary); font-size: 0.95rem; }
+
+        .card { background-color: var(--surface-card); border: 1px solid var(--surface-card-border); border-radius: 14px; padding: 1.75rem; max-width: 800px; box-shadow: var(--shadow-sm); }
+        .card h3 { font-size: 1.1rem; margin-bottom: 1.25rem; border-bottom: 1px solid var(--surface-card-border); padding-bottom: 0.6rem; }
+        
+        .progress-stats { display: flex; gap: 1rem; }
+        .stat-box { flex: 1; background-color: var(--surface-nested); text-align: center; padding: 1.5rem 1rem; border-radius: 10px; border: 1px solid rgba(215, 196, 183, 0.4); }
+        .stat-box h4 { font-size: 2rem; color: var(--accent-primary); margin-bottom: 0.25rem; font-weight: 800; letter-spacing: -0.5px; }
+        .stat-box p { font-size: 0.85rem; color: var(--text-secondary); font-weight: 600; }
+
+        .course-progress-list { display: flex; flex-direction: column; gap: 1.25rem; }
+        .course-item { background-color: var(--surface-nested); padding: 1.25rem; border-radius: 10px; border: 1px solid rgba(215, 196, 183, 0.5); }
+        .course-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; }
+        .course-title { font-weight: 700; font-size: 0.975rem; color: var(--text-primary); }
+        .course-status-text { font-size: 0.825rem; color: var(--text-secondary); font-weight: 600; }
+        
+        .progress-bar-container { background-color: rgba(215, 196, 183, 0.5); height: 12px; border-radius: 6px; overflow: hidden; width: 100%; margin-top: 0.4rem; }
+        .progress-bar-fill { background-color: var(--accent-primary); height: 100%; width: 0%; border-radius: 6px; transition: width 0.6s ease; }
+        .progress-bar-fill.complete { background-color: var(--status-valid); }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <div class="logo-area"><h2>Ganishka Academy</h2></div>
+            <nav class="nav-links">
+                <a href="dashboard.html">Dashboard</a>
+                <a href="tasks.html">My Tasks</a>
+                <a href="deadlines.html">Deadlines</a>
+                <a href="progress.html" class="active">Progress Report</a>
+                <a href="profile.html">Student Profile</a>
+            </nav>
+        </aside>
+
+        <div class="main-app-wrapper">
+            <div class="floating-top-bar">
+                <div class="floating-profile-pill" onclick="window.location.href='profile.html'">
+                    <div class="mini-avatar" id="navAvatar">--</div>
+                    <span class="profile-name" id="navName">Student Profile</span>
+                </div>
+            </div>
+
+            <main class="main-content">
+                <header class="top-header">
+                    <h1>📈 Progress Report</h1>
+                    <p>Review comprehensive performance feedback and course completion metrics.</p>
+                </header>
+
+                <section class="card">
+                    <h3>📊 Performance Metrics Overview</h3>
+                    <div class="progress-stats">
+                        <div class="stat-box">
+                            <h4 id="overallPercent">0%</h4>
+                            <p>Total Tasks Completed</p>
+                        </div>
+                        <div class="stat-box">
+                            <h4 id="gradeStanding">Needs Work</h4>
+                            <p>Current Standing</p>
+                        </div>
+                        <div class="stat-box">
+                            <h4 id="completedTaskRatio">0 / 0</h4>
+                            <p>Completed Tasks Ratio</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="card">
+                    <h3>📚 Course-wise Progress Breakdown</h3>
+                    <div class="course-progress-list" id="coursesBreakdown">
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <script src="tasks.js"></script>
+
+    <script>
+        window.onload = function() {
+            const username = localStorage.getItem('studentUsername');
+            const role = localStorage.getItem('activeRole');
+
+            if (!username || role !== 'student') {
+                window.location.href = "dashboard.html";
+                return;
+            }
+
+            const first = localStorage.getItem('studentFirstName_' + username) || username;
+            const last = localStorage.getItem('studentLastName_' + username) || "";
+
+            const initials = ((first[0] || "S") + (last.trim()[0] || "")).toUpperCase();
+            document.getElementById('navName').innerText = (first + " " + last).trim();
+            document.getElementById('navAvatar').innerText = initials;
+
+            calculateProgress();
+        };
+
+        function calculateProgress() {
+            const username = localStorage.getItem('studentUsername');
+            const savedTasks = JSON.parse(localStorage.getItem('studentTasksList_' + username) || "[]");
+            const breakdownContainer = document.getElementById('coursesBreakdown');
+
+            if (savedTasks.length === 0) {
+                document.getElementById('overallPercent').innerText = `0%`;
+                document.getElementById('gradeStanding').innerText = "Needs Enrollment";
+                document.getElementById('completedTaskRatio').innerText = `0 / 0`;
+                breakdownContainer.innerHTML = '<p style="text-align: center; color: var(--text-secondary); padding: 1rem 0;">No courses assigned yet. Head to the <a href="dashboard.html" style="color:var(--accent-primary); font-weight:bold; text-decoration:none;">Dashboard</a> to enroll!</p>';
+                return;
+            }
+
+            const totalTasks = savedTasks.length;
+            // A task is only "complete" for grading if it's approved by faculty (or if you prefer, if they just submitted it).
+            // For now, let's keep your logic: if t.completed is true, it counts as progress.
+            const completedTasks = savedTasks.filter(t => t.completed).length;
+            const overallPct = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
+
+            let standing = "Needs Work";
+            if (overallPct >= 90) standing = "Grade A+";
+            else if (overallPct >= 75) standing = "Grade A";
+            else if (overallPct >= 50) standing = "Grade B";
+            else if (overallPct >= 25) standing = "Grade C";
+
+            document.getElementById('overallPercent').innerText = `${overallPct}%`;
+            document.getElementById('gradeStanding').innerText = standing;
+            document.getElementById('completedTaskRatio').innerText = `${completedTasks} / ${totalTasks}`;
+
+            const courseGrouped = savedTasks.reduce((acc, t) => {
+                if (!acc[t.course]) acc[t.course] = { total: 0, completed: 0 };
+                acc[t.course].total += 1;
+                if (t.completed) acc[t.course].completed += 1;
+                return acc;
+            }, {});
+
+            let breakdownHTML = '';
+
+            for (const course in courseGrouped) {
+                const data = courseGrouped[course];
+                const pct = Math.round((data.completed / data.total) * 100);
+                const isComplete = pct === 100;
+
+                breakdownHTML += `
+                    <div class="course-item">
+                        <div class="course-header">
+                            <span class="course-title">${course}</span>
+                            <span class="course-status-text">${data.completed} of ${data.total} tasks completed (${pct}%)</span>
+                        </div>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar-fill ${isComplete ? 'complete' : ''}" style="width: ${pct}%;"></div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            breakdownContainer.innerHTML = breakdownHTML;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ganishka Academy - Student Profile</title>
+    <style>
+        :root {
+            --bg-canvas: #F5F2EB;
+            --surface-card: #EADBC8;
+            --surface-card-border: #D7C4B7;
+            --surface-nested: #F5F2EB;
+            --text-primary: #4A3933;
+            --text-secondary: #7A6860;
+            --accent-primary: #9F735B;
+            --accent-hover: #352824;
+            --status-valid: #3E4E2B;
+            --shadow-sm: 0 2px 8px rgba(74, 57, 51, 0.05);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+        body { background-color: var(--bg-canvas); color: var(--text-primary); min-height: 100vh; -webkit-font-smoothing: antialiased; }
+        
+        .dashboard-container { display: flex; min-height: 100vh; }
+        .sidebar { width: 260px; background-color: var(--text-primary); color: var(--bg-canvas); padding: 2rem 1.5rem; display: flex; flex-direction: column; flex-shrink: 0; }
+        .logo-area h2 { font-size: 1.35rem; margin-bottom: 2.5rem; color: var(--surface-card); letter-spacing: -0.3px; }
+        .nav-links a { display: block; color: var(--surface-card); text-decoration: none; padding: 0.85rem 1rem; margin-bottom: 0.4rem; border-radius: 8px; font-weight: 500; font-size: 0.925rem; transition: all 0.2s ease; }
+        .nav-links a:hover, .nav-links a.active { background-color: var(--accent-primary); color: var(--bg-canvas); }
+        
+        .main-app-wrapper { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+        
+        .floating-top-bar { position: fixed; top: 18px; right: 28px; z-index: 1000; }
+        .floating-profile-pill { display: flex; align-items: center; gap: 0.8rem; background-color: var(--surface-card); padding: 0.45rem 0.9rem; border-radius: 30px; border: 1px solid var(--surface-card-border); cursor: pointer; box-shadow: var(--shadow-sm); }
+        .mini-avatar { width: 34px; height: 34px; background-color: var(--accent-primary); color: var(--bg-canvas); border-radius: 50%; display: flex; justify-content: center; align-items: center; font-weight: 700; font-size: 0.85rem; }
+        .profile-name { font-weight: 600; color: var(--text-primary); font-size: 0.875rem; }
+
+        .main-content { flex: 1; padding: 3rem 2.5rem; padding-top: 5.5rem; display: flex; flex-direction: column; gap: 1.5rem; }
+        .top-header { margin-bottom: 0.5rem; }
+        .top-header h1 { font-size: 1.85rem; letter-spacing: -0.3px; margin-bottom: 0.4rem; }
+
+        .card { background-color: var(--surface-card); border: 1px solid var(--surface-card-border); border-radius: 14px; padding: 1.75rem; max-width: 680px; box-shadow: var(--shadow-sm); }
+        
+        .profile-header { display: flex; align-items: center; gap: 1.5rem; margin-bottom: 1.75rem; border-bottom: 1px solid var(--surface-card-border); padding-bottom: 1.5rem; }
+        .profile-avatar { width: 76px; height: 76px; background-color: var(--accent-primary); color: var(--bg-canvas); border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 1.85rem; font-weight: 700; letter-spacing: 0.5px; }
+        .profile-title h3 { font-size: 1.35rem; color: var(--text-primary); letter-spacing: -0.2px; margin-bottom: 0.2rem; }
+        .profile-title p { color: var(--text-secondary); font-size: 0.875rem; font-weight: 500; }
+        
+        .profile-details { display: flex; flex-direction: column; gap: 0.75rem; }
+        .detail-row { display: flex; justify-content: space-between; align-items: center; background-color: var(--surface-nested); padding: 0.85rem 1.1rem; border-radius: 8px; border: 1px solid rgba(215, 196, 183, 0.4); }
+        .detail-label { font-weight: 600; color: var(--text-secondary); font-size: 0.875rem; }
+        .detail-value { color: var(--text-primary); font-size: 0.925rem; font-weight: 500; text-align: right; }
+        
+        .courses-wrapper { display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: flex-end; max-width: 380px; }
+        .assigned-tag { background-color: var(--accent-primary); color: var(--bg-canvas); font-size: 0.775rem; font-weight: 600; padding: 0.25rem 0.6rem; border-radius: 4px; }
+        
+        .action-card { display: flex; justify-content: space-between; align-items: center; background-color: var(--surface-card); border: 1px solid var(--surface-card-border); border-radius: 14px; padding: 1.5rem 1.75rem; max-width: 680px; box-shadow: var(--shadow-sm); }
+        .logout-btn { background-color: var(--text-primary); color: var(--bg-canvas); border: none; padding: 0.65rem 1.3rem; border-radius: 8px; font-weight: 600; font-size: 0.875rem; cursor: pointer; transition: background 0.2s; }
+        .logout-btn:hover { background-color: var(--accent-hover); }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <div class="logo-area"><h2>Ganishka Academy</h2></div>
+            <nav class="nav-links">
+                <a href="dashboard.html">Dashboard</a>
+                <a href="tasks.html">My Tasks</a>
+                <a href="deadlines.html">Deadlines</a>
+                <a href="progress.html">Progress Report</a>
+                <a href="profile.html" class="active">Student Profile</a>
+            </nav>
+        </aside>
+        <div class="main-app-wrapper">
+            <div class="floating-top-bar">
+                <div class="floating-profile-pill">
+                    <div class="mini-avatar" id="navAvatar">--</div>
+                    <span class="profile-name" id="navName">Active Profile</span>
+                </div>
+            </div>
+            <main class="main-content">
+                <header class="top-header">
+                    <h1>Student Profile</h1>
+                </header>
+                
+                <section class="card">
+                    <div class="profile-header">
+                        <div class="profile-avatar" id="cardAvatar">--</div>
+                        <div class="profile-title">
+                            <h3 id="cardName">Loading Profile...</h3>
+                            <p>Ganishka Academy</p>
+                        </div>
+                    </div>
+                    <div class="profile-details">
+                        <div class="detail-row">
+                            <span class="detail-label">Full Name</span>
+                            <span class="detail-value" id="cardFullName">--</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Username</span>
+                            <span class="detail-value" id="cardUsername">--</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Official Email</span>
+                            <span class="detail-value" id="cardEmail">--</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Phone Number</span>
+                            <span class="detail-value" id="cardPhone">--</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Assigned Courses</span>
+                            <div class="detail-value" id="cardCourses">None Assigned Yet</div>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Training Center</span>
+                            <span class="detail-value">Panvel, Navi Mumbai (Opp. Panvel St. Depot)</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Account Security</span>
+                            <span class="detail-value" style="color: var(--status-valid); font-weight: 700;">Secured (Active)</span>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="action-card">
+                    <div>
+                        <h4 style="color: var(--text-primary); margin-bottom: 0.2rem; font-size: 0.975rem;">Terminate Active Session</h4>
+                        <p style="color: var(--text-secondary); font-size: 0.85rem;">Clear current persistent session data to switch accounts.</p>
+                    </div>
+                    <button class="logout-btn" onclick="logoutStudent()">Log Out</button>
+                </section>
+            </main>
+        </div>
+    </div>
+    
+    <script>
+        window.onload = function() {
+            const username = localStorage.getItem('studentUsername');
+            const role = localStorage.getItem('activeRole');
+            
+            if (!username || role !== 'student') {
+                window.location.href = "dashboard.html";
+                return;
+            }
+
+            // Retrieve details tied directly to this user
+            const first = localStorage.getItem('studentFirstName_' + username) || username;
+            const middle = localStorage.getItem('studentMiddleName_' + username) || "";
+            const last = localStorage.getItem('studentLastName_' + username) || "";
+            const email = localStorage.getItem('studentEmail_' + username) || (username.toLowerCase() + "@ganishkatech.com");
+            const phone = localStorage.getItem('studentPhone_' + username) || "+91 9876543210";
+
+            const initials = ((first[0] || "S") + (last.trim()[0] || "")).toUpperCase();
+            const fullName = [first, middle, last].filter(Boolean).join(" ");
+
+            document.getElementById('navName').innerText = fullName;
+            document.getElementById('navAvatar').innerText = initials;
+
+            document.getElementById('cardName').innerText = fullName;
+            document.getElementById('cardAvatar').innerText = initials;
+            document.getElementById('cardFullName').innerText = fullName;
+            document.getElementById('cardUsername').innerText = "@" + username;
+            document.getElementById('cardEmail').innerText = email;
+            document.getElementById('cardPhone').innerText = phone;
+
+            // Retrieve courses tied directly to this user
+            const assignedCourses = JSON.parse(localStorage.getItem('assignedCourses_' + username) || "[]");
+            const courseContainer = document.getElementById('cardCourses');
+
+            if (assignedCourses.length > 0) {
+                courseContainer.innerHTML = '<div class="courses-wrapper">' + assignedCourses.map(c => `<span class="assigned-tag">${c}</span>`).join('') + '</div>';
+            } else {
+                courseContainer.innerText = "No subjects assigned yet";
+            }
+        };
+
+        function logoutStudent() {
+            // FIX: Only remove the activeRole session, do NOT clear the whole storage!
+            localStorage.removeItem('activeRole');
+            window.location.href = "dashboard.html";
+        }
+    </script>
+</body>
+</html>

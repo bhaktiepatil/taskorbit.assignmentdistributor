@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ganishka Technology - Dashboard</title>
+    <style>
+        :root {
+            --bg-canvas: #F5F2EB; --surface-card: #EADBC8; --surface-card-border: #D7C4B7;
+            --surface-nested: #F5F2EB; --text-primary: #4A3933; --text-secondary: #7A6860;
+            --accent-primary: #9F735B; --accent-hover: #352824; --accent-disabled: #7A6860;
+            --status-valid: #3E4E2B; --status-invalid: #A94442;
+            --shadow-sm: 0 2px 8px rgba(74, 57, 51, 0.05);
+            --shadow-overlay: 0 20px 40px rgba(0, 0, 0, 0.35);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+        body { background-color: var(--bg-canvas); color: var(--text-primary); min-height: 100vh; -webkit-font-smoothing: antialiased; }
+        
+        .dashboard-container { display: flex; min-height: 100vh; }
+        .sidebar { width: 260px; background-color: var(--text-primary); color: var(--bg-canvas); padding: 2rem 1.5rem; display: flex; flex-direction: column; flex-shrink: 0; }
+        .logo-area h2 { font-size: 1.35rem; margin-bottom: 2.5rem; color: var(--surface-card); letter-spacing: -0.3px; }
+        .nav-links a { display: block; color: var(--surface-card); text-decoration: none; padding: 0.85rem 1rem; margin-bottom: 0.4rem; border-radius: 8px; font-weight: 500; font-size: 0.925rem; transition: all 0.2s ease; }
+        .nav-links a:hover, .nav-links a.active { background-color: var(--accent-primary); color: var(--bg-canvas); }
+        
+        .main-app-wrapper { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+        
+        .floating-top-bar { position: fixed; top: 18px; right: 28px; z-index: 1000; }
+        .floating-profile-pill { display: flex; align-items: center; gap: 0.8rem; background-color: var(--surface-card); padding: 0.45rem 0.9rem; border-radius: 30px; border: 1px solid var(--surface-card-border); cursor: pointer; box-shadow: var(--shadow-sm); transition: transform 0.2s, background 0.2s; }
+        .floating-profile-pill:hover { transform: translateY(-1px); background-color: var(--surface-card-border); }
+        .mini-avatar { width: 34px; height: 34px; background-color: var(--accent-primary); color: var(--bg-canvas); border-radius: 50%; display: flex; justify-content: center; align-items: center; font-weight: 700; font-size: 0.85rem; letter-spacing: 0.5px; }
+        .profile-name { font-weight: 600; color: var(--text-primary); font-size: 0.875rem; }
+
+        .main-content { flex: 1; padding: 3rem 2.5rem; padding-top: 5.5rem; display: flex; flex-direction: column; gap: 1.5rem; }
+        .top-header { margin-bottom: 0.5rem; }
+        .top-header h1 { font-size: 1.85rem; letter-spacing: -0.3px; margin-bottom: 0.4rem; }
+        .top-header p { color: var(--text-secondary); font-size: 0.95rem; }
+
+        .card { background-color: var(--surface-card); border: 1px solid var(--surface-card-border); border-radius: 14px; padding: 1.75rem; max-width: 680px; box-shadow: var(--shadow-sm); }
+        .card h3 { font-size: 1.1rem; margin-bottom: 1.25rem; border-bottom: 1px solid var(--surface-card-border); padding-bottom: 0.6rem; color: var(--text-primary); }
+
+        .subject-list { display: flex; flex-direction: column; gap: 0.75rem; }
+        .subject-item { display: flex; justify-content: space-between; align-items: center; background-color: var(--surface-nested); padding: 0.85rem 1.1rem; border-radius: 8px; border: 1px solid rgba(215, 196, 183, 0.4); }
+        .subject-item span { font-weight: 600; font-size: 0.925rem; color: var(--text-primary); }
+        .subject-btn { background-color: var(--accent-primary); color: var(--bg-canvas); border: none; padding: 0.5rem 1rem; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.825rem; transition: background 0.2s; }
+        .subject-btn:hover { background-color: var(--accent-hover); }
+        .subject-btn.joined, .subject-btn:disabled { background-color: var(--accent-disabled); cursor: not-allowed; opacity: 0.65; }
+
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(74, 57, 51, 0.65); backdrop-filter: blur(4px); display: flex; justify-content: center; align-items: center; z-index: 2000; visibility: hidden; opacity: 0; transition: all 0.25s ease; }
+        .modal-overlay.active { visibility: visible; opacity: 1; }
+        .sign-in-box { background-color: var(--surface-nested); border: 1px solid var(--surface-card-border); padding: 2.25rem; border-radius: 16px; width: 100%; max-width: 460px; box-shadow: var(--shadow-overlay); }
+        
+        .auth-toggle { display: flex; background-color: var(--surface-card); border-radius: 10px; padding: 0.3rem; margin-bottom: 1.5rem; border: 1px solid var(--surface-card-border); }
+        .auth-tab { flex: 1; text-align: center; padding: 0.6rem; font-size: 0.875rem; font-weight: 600; cursor: pointer; border-radius: 8px; transition: all 0.2s ease; color: var(--text-secondary); }
+        .auth-tab.active { background-color: var(--accent-primary); color: var(--bg-canvas); box-shadow: var(--shadow-sm); }
+
+        .sign-in-box h3 { margin-bottom: 0.3rem; color: var(--text-primary); font-size: 1.35rem; letter-spacing: -0.2px; text-align: center; }
+        .sign-in-box p.step-subtitle { margin-bottom: 1.25rem; color: var(--text-secondary); font-size: 0.85rem; text-align: center; }
+        
+        .name-row { display: flex; gap: 0.5rem; margin-bottom: 0.85rem; }
+        .input-field { width: 100%; padding: 0.75rem 0.9rem; margin-bottom: 0.85rem; border: 1px solid var(--surface-card-border); background-color: #FFFFFF; border-radius: 8px; color: var(--text-primary); font-size: 0.9rem; outline: none; transition: border-color 0.2s; }
+        .input-field:focus { border-color: var(--accent-primary); }
+
+        .password-wrapper { position: relative; width: 100%; margin-bottom: 0.85rem; }
+        .password-wrapper .lock-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 0.9rem; color: var(--text-secondary); }
+        .password-wrapper input { padding-left: 2.3rem; padding-right: 2.5rem; margin-bottom: 0; }
+        .password-wrapper .eye-toggle { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); cursor: pointer; font-size: 1rem; user-select: none; color: var(--text-secondary); }
+
+        .password-rules { text-align: left; background-color: var(--surface-card); padding: 0.85rem 1rem; border-radius: 8px; margin-bottom: 1.25rem; font-size: 0.8rem; border: 1px solid var(--surface-card-border); }
+        .password-rules p { margin-bottom: 0.4rem; font-weight: 600; color: var(--text-primary); }
+        .rule-item { color: var(--text-secondary); margin-bottom: 0.25rem; display: flex; align-items: center; gap: 0.4rem; }
+        .rule-item.valid { color: var(--status-valid); font-weight: 600; }
+
+        .submit-login-btn { width: 100%; padding: 0.85rem; background-color: var(--accent-primary); color: var(--bg-canvas); border: none; border-radius: 8px; font-weight: 600; font-size: 0.95rem; cursor: pointer; transition: background 0.2s; }
+        .submit-login-btn:hover { background-color: var(--accent-hover); }
+        
+        .error-msg { color: var(--status-invalid); font-size: 0.825rem; margin-bottom: 1rem; display: none; text-align: left; font-weight: 500; }
+        .form-view { display: none; }
+        .form-view.active { display: block; }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <div class="logo-area"><h2>Ganishka Academy</h2></div>
+            <nav class="nav-links">
+                <a href="dashboard.html" class="active">Dashboard</a>
+                <a href="tasks.html">My Tasks</a>
+                <a href="deadlines.html">Deadlines</a>
+                <a href="progress.html">Progress Report</a>
+                <a href="profile.html">Student Profile</a>
+            </nav>
+        </aside>
+        
+        <div class="main-app-wrapper">
+            <div class="floating-top-bar">
+                <div class="floating-profile-pill" onclick="goToProfile()">
+                    <div class="mini-avatar" id="navAvatar">--</div>
+                    <span class="profile-name" id="navName">Student Profile</span>
+                </div>
+            </div>
+
+            <main class="main-content">
+                <header class="top-header">
+                    <h1 id="welcomeTitle">Welcome to Ganishka Academy</h1>
+                    <p>Select your primary course to unlock your module tasks (Limit: 1 course per student).</p>
+                </header>
+
+                <section class="card">
+                    <h3>🎓 Available Courses</h3>
+                    <div class="subject-list">
+                        <div class="subject-item"><span>1) C Programming</span><button class="subject-btn" id="btn-1" onclick="assignSubject(this, 'C Programming')">Select Course</button></div>
+                        <div class="subject-item"><span>2) C++ Programming</span><button class="subject-btn" id="btn-2" onclick="assignSubject(this, 'C++ Programming')">Select Course</button></div>
+                        <div class="subject-item"><span>3) Java Programming</span><button class="subject-btn" id="btn-3" onclick="assignSubject(this, 'Java Programming')">Select Course</button></div>
+                        <div class="subject-item"><span>4) Database Management System</span><button class="subject-btn" id="btn-4" onclick="assignSubject(this, 'Database Management System')">Select Course</button></div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="loginModal">
+        <div class="sign-in-box">
+            <div class="auth-toggle">
+                <div class="auth-tab active" id="tabLogin" onclick="switchAuthMode('login')">Log In</div>
+                <div class="auth-tab" id="tabSignup" onclick="switchAuthMode('signup')">Sign Up</div>
+            </div>
+
+            <div class="form-view active" id="viewLogin">
+                <h3>Portal Access</h3>
+                <p class="step-subtitle">Log in using your registered credentials.</p>
+                <div class="error-msg" id="errorTextLogin">⚠️ Please enter a Username and Password.</div>
+                
+                <input type="text" class="input-field" id="loginUsername" placeholder="Username *">
+                
+                <div class="password-wrapper">
+                    <span class="lock-icon">🔒</span>
+                    <input type="password" class="input-field" id="loginPassword" placeholder="Password *">
+                    <span class="eye-toggle" onclick="togglePassVisibility('loginPassword', this)">👁️</span>
+                </div>
+
+                <button class="submit-login-btn" onclick="executeLogin()">Log In to Account</button>
+            </div>
+
+            <div class="form-view" id="viewSignupStep1">
+                <h3>Student Registration</h3>
+                <p class="step-subtitle">Step 1 of 2: Enter your identity details.</p>
+                <div class="error-msg" id="errorText1">⚠️ First Name, Last Name, Email, and Phone are required.</div>
+                
+                <div class="name-row">
+                    <input type="text" class="input-field" id="firstNameInput" placeholder="First Name *">
+                    <input type="text" class="input-field" id="middleNameInput" placeholder="Middle">
+                    <input type="text" class="input-field" id="lastNameInput" placeholder="Last Name *">
+                </div>
+                
+                <input type="email" class="input-field" id="emailInput" placeholder="Official Email Address *">
+                <input type="tel" class="input-field" id="phoneInput" placeholder="Phone Number *">
+
+                <button class="submit-login-btn" onclick="goToStep2()">Continue to Credentials →</button>
+            </div>
+
+            <div class="form-view" id="viewSignupStep2">
+                <h3>Security Credentials</h3>
+                <p class="step-subtitle">Step 2 of 2: Secure your account access.</p>
+                <div class="error-msg" id="errorText2">⚠️ Please fulfill all password security rules.</div>
+
+                <input type="text" class="input-field" id="usernameInput" placeholder="Create Username *">
+                
+                <div class="password-wrapper">
+                    <span class="lock-icon">🔒</span>
+                    <input type="password" class="input-field" id="passwordInput" placeholder="Create Password *" oninput="checkPasswordStrength()">
+                    <span class="eye-toggle" onclick="togglePassVisibility('passwordInput', this)">👁️</span>
+                </div>
+
+                <div class="password-rules">
+                    <p>Password Policy Requirements:</p>
+                    <div class="rule-item" id="ruleLength">✖ Minimum 8 characters</div>
+                    <div class="rule-item" id="ruleNumber">✖ At least 1 numeric digit</div>
+                    <div class="rule-item" id="ruleSpecial">✖ At least 1 special character (!@#$%^&*)</div>
+                </div>
+
+                <button class="submit-login-btn" onclick="completeRegistration()">Complete Sign Up</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="tasks.js"></script>
+
+    <script>
+        const coursesList = [
+            'C Programming', 'C++ Programming', 'Java Programming', 'Database Management System'
+        ];
+
+        function goToProfile() { window.location.href = "profile.html"; }
+
+        window.onload = function() {
+            const savedUser = localStorage.getItem('studentUsername');
+            const role = localStorage.getItem('activeRole');
+            
+            // Redirect faculty to their dashboard
+            if (role === 'faculty') {
+                window.location.href = "faculty-dashboard.html";
+                return;
+            }
+
+            // Show login modal if not a logged-in student
+            if (!savedUser || role !== 'student') {
+                document.getElementById('loginModal').classList.add('active');
+            } else {
+                updateDashboardUI();
+            }
+        };
+
+        function switchAuthMode(mode) {
+            document.getElementById('errorTextLogin').style.display = "none";
+            document.getElementById('errorText1').style.display = "none";
+            document.getElementById('errorText2').style.display = "none";
+
+            if (mode === 'login') {
+                document.getElementById('tabLogin').classList.add('active');
+                document.getElementById('tabSignup').classList.remove('active');
+                document.getElementById('viewLogin').classList.add('active');
+                document.getElementById('viewSignupStep1').classList.remove('active');
+                document.getElementById('viewSignupStep2').classList.remove('active');
+            } else {
+                document.getElementById('tabSignup').classList.add('active');
+                document.getElementById('tabLogin').classList.remove('active');
+                document.getElementById('viewSignupStep1').classList.add('active');
+                document.getElementById('viewLogin').classList.remove('active');
+                document.getElementById('viewSignupStep2').classList.remove('active');
+            }
+        }
+
+        // GLOBALLY ADD STUDENT TO ROSTER
+        function registerStudentGlobal(username) {
+            let allStudents = JSON.parse(localStorage.getItem('allStudents') || "[]");
+            if(!allStudents.includes(username)) {
+                allStudents.push(username);
+                localStorage.setItem('allStudents', JSON.stringify(allStudents));
+            }
+        }
+
+        function executeLogin() {
+            const usernameVal = document.getElementById('loginUsername').value.trim();
+            const passwordVal = document.getElementById('loginPassword').value.trim();
+
+            if (usernameVal === "") {
+                document.getElementById('errorTextLogin').style.display = "block";
+                return;
+            }
+
+            // FACULTY CHECK
+            if (usernameVal === "aditipatil@faculty" && passwordVal === "Aditi@1") {
+                document.getElementById('errorTextLogin').style.display = "none";
+                localStorage.setItem('activeRole', 'faculty');
+                window.location.href = "faculty-dashboard.html";
+                return;
+            }
+
+            // STUDENT LOGIN
+            document.getElementById('errorTextLogin').style.display = "none";
+            localStorage.setItem('activeRole', 'student');
+            localStorage.setItem('studentUsername', usernameVal);
+            
+            if(!localStorage.getItem('studentFirstName_' + usernameVal)) {
+                localStorage.setItem('studentFirstName_' + usernameVal, usernameVal);
+                localStorage.setItem('studentLastName_' + usernameVal, "");
+                localStorage.setItem('studentEmail_' + usernameVal, usernameVal.toLowerCase() + "@ganishkatech.com");
+                localStorage.setItem('studentPhone_' + usernameVal, "+91 9876543210");
+            }
+
+            registerStudentGlobal(usernameVal); // Save for faculty visibility
+
+            document.getElementById('loginModal').classList.remove('active');
+            updateDashboardUI();
+        }
+
+        function goToStep2() {
+            const first = document.getElementById('firstNameInput').value.trim();
+            const last = document.getElementById('lastNameInput').value.trim();
+            const email = document.getElementById('emailInput').value.trim();
+            const phone = document.getElementById('phoneInput').value.trim();
+
+            if (first === "" || last === "" || email === "" || phone === "") {
+                document.getElementById('errorText1').style.display = "block";
+                return;
+            }
+            document.getElementById('errorText1').style.display = "none";
+            document.getElementById('viewSignupStep1').classList.remove('active');
+            document.getElementById('viewSignupStep2').classList.add('active');
+        }
+
+        function togglePassVisibility(inputId, eyeEl) {
+            const passInput = document.getElementById(inputId);
+            if (passInput.type === "password") {
+                passInput.type = "text";
+                eyeEl.innerText = "🙈";
+            } else {
+                passInput.type = "password";
+                eyeEl.innerText = "👁️";
+            }
+        }
+
+        let isPasswordValid = false;
+        function checkPasswordStrength() {
+            const val = document.getElementById('passwordInput').value;
+            const hasLength = val.length >= 8;
+            const hasNumber = /\d/.test(val);
+            const hasSpecial = /[!@#$%^&*(),.?":{}|<>]/.test(val);
+
+            updateRule('ruleLength', hasLength, "Minimum 8 characters");
+            updateRule('ruleNumber', hasNumber, "At least 1 numeric digit");
+            updateRule('ruleSpecial', hasSpecial, "At least 1 special character (!@#$%^&*)");
+
+            isPasswordValid = hasLength && hasNumber && hasSpecial;
+        }
+
+        function updateRule(elementId, isValid, text) {
+            const el = document.getElementById(elementId);
+            if (isValid) { el.classList.add('valid'); el.innerText = "✓ " + text; } 
+            else { el.classList.remove('valid'); el.innerText = "✖ " + text; }
+        }
+
+        function completeRegistration() {
+            const username = document.getElementById('usernameInput').value.trim();
+            if (username === "" || !isPasswordValid) {
+                document.getElementById('errorText2').style.display = "block";
+                return;
+            }
+
+            // Save user details tied directly to their specific username
+            localStorage.setItem('studentFirstName_' + username, document.getElementById('firstNameInput').value.trim());
+            localStorage.setItem('studentMiddleName_' + username, document.getElementById('middleNameInput').value.trim());
+            localStorage.setItem('studentLastName_' + username, document.getElementById('lastNameInput').value.trim());
+            localStorage.setItem('studentEmail_' + username, document.getElementById('emailInput').value.trim());
+            localStorage.setItem('studentPhone_' + username, document.getElementById('phoneInput').value.trim());
+            
+            localStorage.setItem('studentUsername', username);
+            localStorage.setItem('activeRole', 'student');
+
+            registerStudentGlobal(username); // Save for faculty visibility
+
+            document.getElementById('loginModal').classList.remove('active');
+            updateDashboardUI();
+        }
+
+        function updateDashboardUI() {
+            const username = localStorage.getItem('studentUsername');
+            const first = localStorage.getItem('studentFirstName_' + username) || username;
+            const last = localStorage.getItem('studentLastName_' + username) || "";
+            const initials = ((first[0] || "S") + (last.trim()[0] || "")).toUpperCase();
+
+            document.getElementById('navName').innerText = (first + " " + last).trim();
+            document.getElementById('navAvatar').innerText = initials;
+            document.getElementById('welcomeTitle').innerText = "Welcome Back, " + first;
+
+            // Load courses ONLY for this specific username
+            const assignedCourses = JSON.parse(localStorage.getItem('assignedCourses_' + username) || "[]");
+            const hasAssignedCourse = assignedCourses.length > 0;
+
+            coursesList.forEach((c, idx) => {
+                const btn = document.getElementById('btn-' + (idx + 1));
+                if (btn) {
+                    if (assignedCourses.includes(c)) {
+                        btn.innerText = "Assigned ✓";
+                        btn.classList.add('joined');
+                        btn.disabled = true;
+                    } else if (hasAssignedCourse) {
+                        btn.innerText = "Locked";
+                        btn.classList.add('joined');
+                        btn.disabled = true;
+                        btn.title = "You have already enrolled in a course.";
+                    } else {
+                        btn.innerText = "Select Course";
+                        btn.classList.remove('joined');
+                        btn.disabled = false;
+                    }
+                }
+            });
+        }
+
+        function assignSubject(btn, subjectName) {
+            const username = localStorage.getItem('studentUsername');
+            let assignedCourses = JSON.parse(localStorage.getItem('assignedCourses_' + username) || "[]");
+            
+            if (assignedCourses.length > 0) {
+                alert("You have already selected a course (" + assignedCourses[0] + "). Each student is restricted to 1 course.");
+                return;
+            }
+
+            assignedCourses = [subjectName];
+            localStorage.setItem('assignedCourses_' + username, JSON.stringify(assignedCourses));
+            
+            generateTasksForCourse(subjectName, username);
+            updateDashboardUI();
+        }
+
+        function generateTasksForCourse(courseName, username) {
+            try {
+                if (typeof excelTasksDatabase === 'undefined') {
+                    console.error("tasks.js file is missing or not loaded correctly.");
+                    return;
+                }
+                const matchedTasks = excelTasksDatabase.filter(t => {
+                    const cName = t.courses || t.course || '';
+                    return cName.toLowerCase() === courseName.toLowerCase();
+                });
+
+                matchedTasks.sort((a, b) => Number(a.task_order) - Number(b.task_order));
+                const assignedDate = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+
+                const formattedTasks = matchedTasks.map((t, index) => ({
+                    id: Date.now() + index,
+                    order: Number(t.task_order),
+                    course: t.courses || t.course,
+                    title: t.title,
+                    deadline: t.deadlines || t.deadline || '3days',
+                    assignedDate: assignedDate,
+                    submittedDate: null,
+                    savedAnswer: '',
+                    facultyNote: '', // New property for faculty feedback
+                    urgent: Boolean(t.urgent),
+                    completed: false,
+                    status: 'unsubmitted', 
+                    unlocked: Number(t.task_order) === 1,
+                    isOpen: false
+                }));
+
+                localStorage.setItem('studentTasksList_' + username, JSON.stringify(formattedTasks));
+            } catch (err) {
+                console.error("Could not load tasks from database:", err);
+            }
+        }
+    </script>
+</body>
+</html>

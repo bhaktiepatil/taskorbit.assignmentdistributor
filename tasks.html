@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ganishka Academy - My Tasks</title>
+    <style>
+        :root {
+            --bg-canvas: #F5F2EB; --surface-card: #EADBC8; --surface-card-border: #D7C4B7;
+            --surface-nested: #F5F2EB; --text-primary: #4A3933; --text-secondary: #7A6860;
+            --accent-primary: #9F735B; --accent-hover: #352824; --status-valid: #3E4E2B;
+            --status-invalid: #A94442; --shadow-sm: 0 2px 8px rgba(74, 57, 51, 0.05);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+        body { background-color: var(--bg-canvas); color: var(--text-primary); min-height: 100vh; -webkit-font-smoothing: antialiased; }
+        
+        .dashboard-container { display: flex; min-height: 100vh; }
+        .sidebar { width: 260px; background-color: var(--text-primary); color: var(--bg-canvas); padding: 2rem 1.5rem; display: flex; flex-direction: column; flex-shrink: 0; }
+        .logo-area h2 { font-size: 1.35rem; margin-bottom: 2.5rem; color: var(--surface-card); letter-spacing: -0.3px; }
+        .nav-links a { display: block; color: var(--surface-card); text-decoration: none; padding: 0.85rem 1rem; margin-bottom: 0.4rem; border-radius: 8px; font-weight: 500; font-size: 0.925rem; transition: all 0.2s ease; }
+        .nav-links a:hover, .nav-links a.active { background-color: var(--accent-primary); color: var(--bg-canvas); }
+        
+        .main-app-wrapper { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+        
+        .floating-top-bar { position: fixed; top: 18px; right: 28px; z-index: 1000; }
+        .floating-profile-pill { display: flex; align-items: center; gap: 0.8rem; background-color: var(--surface-card); padding: 0.45rem 0.9rem; border-radius: 30px; border: 1px solid var(--surface-card-border); cursor: pointer; box-shadow: var(--shadow-sm); }
+        .mini-avatar { width: 34px; height: 34px; background-color: var(--accent-primary); color: var(--bg-canvas); border-radius: 50%; display: flex; justify-content: center; align-items: center; font-weight: 700; font-size: 0.85rem; }
+        .profile-name { font-weight: 600; color: var(--text-primary); font-size: 0.875rem; }
+
+        .main-content { flex: 1; padding: 3rem 2.5rem; padding-top: 5.5rem; display: flex; flex-direction: column; gap: 1.5rem; }
+        .top-header { margin-bottom: 0.5rem; }
+        .top-header h1 { font-size: 1.85rem; letter-spacing: -0.3px; margin-bottom: 0.4rem; }
+        .top-header p { color: var(--text-secondary); font-size: 0.95rem; }
+
+        .card { background-color: var(--surface-card); border: 1px solid var(--surface-card-border); border-radius: 14px; padding: 1.75rem; max-width: 850px; box-shadow: var(--shadow-sm); margin-bottom: 1.5rem; }
+        .card h3 { font-size: 1.2rem; margin-bottom: 1.25rem; border-bottom: 2px solid var(--surface-card-border); padding-bottom: 0.6rem; color: var(--text-primary); }
+        
+        .task-item { background-color: var(--surface-nested); border: 1px solid rgba(215, 196, 183, 0.6); border-radius: 10px; padding: 1.25rem; margin-bottom: 1rem; transition: all 0.2s ease; }
+        .task-item.locked { opacity: 0.6; filter: grayscale(50%); }
+        .task-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; }
+        .task-title { font-weight: 700; font-size: 1rem; color: var(--text-primary); }
+        .task-badge { font-size: 0.75rem; padding: 0.25rem 0.6rem; border-radius: 4px; font-weight: 600; background-color: var(--accent-primary); color: #FFF; }
+        .task-badge.done { background-color: var(--status-valid); }
+        .task-badge.needs-edit { background-color: var(--status-invalid); }
+        .task-desc { font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 0.75rem; }
+
+        .task-actions { margin-top: 0.75rem; }
+        .btn-action { background-color: var(--accent-primary); color: #FFF; border: none; padding: 0.55rem 1.1rem; border-radius: 6px; font-weight: 600; font-size: 0.85rem; cursor: pointer; transition: background-color 0.2s ease; }
+        .btn-action:hover { background-color: var(--accent-hover); }
+        .btn-secondary { background-color: var(--surface-card-border); color: var(--text-primary); }
+        .btn-secondary:hover { background-color: #c5b0a2; }
+        
+        .workspace-area { display: none; margin-top: 1rem; padding-top: 1rem; border-top: 1px dashed var(--surface-card-border); }
+        .workspace-area.open { display: block; }
+        
+        .workspace-textarea { width: 100%; min-height: 200px; padding: 1rem; border-radius: 8px; border: 1px solid var(--surface-card-border); background-color: #FFFFFF; color: var(--text-primary); font-family: 'Consolas', 'Courier New', Courier, monospace; font-size: 0.9rem; line-height: 1.5; resize: vertical; box-sizing: border-box; outline: none; white-space: pre; overflow-x: auto; tab-size: 4; }
+        .workspace-textarea:focus { border-color: var(--accent-primary); box-shadow: 0 0 0 3px rgba(159, 115, 91, 0.2); }
+        
+        .workspace-footer { display: flex; gap: 0.75rem; margin-top: 0.75rem; justify-content: flex-end; }
+        
+        .submitted-code-preview { background-color: #EFE8DF; padding: 1rem; border-radius: 6px; font-family: 'Consolas', 'Courier New', Courier, monospace; font-size: 0.875rem; white-space: pre-wrap; word-break: break-all; margin-top: 0.5rem; color: var(--text-primary); border: 1px solid var(--surface-card-border); }
+
+        .no-tasks { text-align: center; color: var(--text-secondary); padding: 2rem 0; font-weight: 500; }
+        .no-tasks a { color: var(--accent-primary); font-weight: 700; text-decoration: none; }
+        
+        /* New styling for faculty note */
+        .rejection-notice { background-color: rgba(169, 68, 66, 0.1); border-left: 4px solid var(--status-invalid); color: var(--status-invalid); padding: 10px 14px; border-radius: 4px; margin-bottom: 12px; font-size: 0.85rem; font-weight: 500; }
+        .rejection-notice strong { font-weight: 800; display: block; margin-bottom: 3px; }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <div class="logo-area"><h2>Ganishka Academy</h2></div>
+            <nav class="nav-links">
+                <a href="dashboard.html">Dashboard</a>
+                <a href="tasks.html" class="active">My Tasks</a>
+                <a href="deadlines.html">Deadlines</a>
+                <a href="progress.html">Progress Report</a>
+                <a href="profile.html">Student Profile</a>
+            </nav>
+        </aside>
+
+        <div class="main-app-wrapper">
+            <div class="floating-top-bar">
+                <div class="floating-profile-pill" onclick="window.location.href='profile.html'">
+                    <div class="mini-avatar" id="navAvatar">--</div>
+                    <span class="profile-name" id="navName">Student Profile</span>
+                </div>
+            </div>
+
+            <main class="main-content">
+                <header class="top-header">
+                    <h1>📝 My Tasks</h1>
+                    <p>Complete modules sequentially to unlock the next assignment.</p>
+                </header>
+
+                <div id="tasksContainer"></div>
+            </main>
+        </div>
+    </div>
+
+    <script src="tasks.js"></script>
+
+    <script>
+        window.onload = function() {
+            const username = localStorage.getItem('studentUsername');
+            const role = localStorage.getItem('activeRole');
+
+            if (!username || role !== 'student') {
+                window.location.href = "dashboard.html";
+                return;
+            }
+
+            // ONLY PULL DATA FOR THE LOGGED IN USERNAME
+            const first = localStorage.getItem('studentFirstName_' + username) || username;
+            const last = localStorage.getItem('studentLastName_' + username) || "";
+
+            const initials = ((first[0] || "S") + (last.trim()[0] || "")).toUpperCase();
+            document.getElementById('navName').innerText = (first + " " + last).trim();
+            document.getElementById('navAvatar').innerText = initials;
+
+            renderTasks();
+        };
+
+        function renderTasks() {
+            const container = document.getElementById('tasksContainer');
+            const username = localStorage.getItem('studentUsername');
+            
+            // ONLY LOAD TASKS FOR THE LOGGED IN USERNAME
+            const savedTasks = JSON.parse(localStorage.getItem('studentTasksList_' + username) || "[]");
+
+            if (savedTasks.length === 0) {
+                container.innerHTML = `
+                    <div class="card">
+                        <div class="no-tasks">
+                            No tasks assigned yet! Go to <a href="dashboard.html">Dashboard</a> to pick a course.
+                        </div>
+                    </div>`;
+                return;
+            }
+
+            const groupedTasks = savedTasks.reduce((acc, task, index) => {
+                if (!acc[task.course]) acc[task.course] = [];
+                acc[task.course].push({ ...task, globalIndex: index });
+                return acc;
+            }, {});
+
+            let htmlContent = '';
+
+            for (const courseName in groupedTasks) {
+                htmlContent += `<section class="card"><h3>📂 ${courseName} Workspace</h3>`;
+
+                groupedTasks[courseName].forEach(t => {
+                    const idx = t.globalIndex;
+                    const isUnlocked = t.unlocked;
+                    const status = t.status || 'unsubmitted';
+
+                    let badgeText = isUnlocked ? 'Active' : '🔒 Locked';
+                    let badgeClass = '';
+
+                    if (status === 'pending_review') {
+                        badgeText = 'Pending Review ⏳';
+                        badgeClass = 'done'; 
+                    } else if (status === 'approved') {
+                        badgeText = 'Approved ✓';
+                        badgeClass = 'done';
+                    } else if (status === 'rejected') {
+                        badgeText = 'Needs Edit ❌';
+                        badgeClass = 'needs-edit';
+                    } else if (t.completed) {
+                        badgeText = 'Completed ✓';
+                        badgeClass = 'done';
+                    }
+
+                    htmlContent += `
+                        <div class="task-item ${!isUnlocked ? 'locked' : ''}">
+                            <div class="task-header">
+                                <span class="task-title">Task ${t.order}: ${t.title}</span>
+                                <span class="task-badge ${badgeClass}">${badgeText}</span>
+                            </div>
+                            <p class="task-desc">Deadline: ${t.deadline}</p>
+                            
+                            ${(isUnlocked && status !== 'pending_review' && status !== 'approved') ? `
+                                <div class="task-actions">
+                                    <button class="btn-action" onclick="toggleWorkspace(${idx})">
+                                        ${status === 'rejected' ? '✏️ Edit Rejected Answer' : '✍️ Open Answer Workspace'}
+                                    </button>
+                                </div>
+                                <div class="workspace-area ${status === 'rejected' ? 'open' : ''}" id="workspace-${idx}">
+                                    ${status === 'rejected' ? `
+                                        <div class="rejection-notice">
+                                            <strong>Prof. Aditi says:</strong>
+                                            ${t.facultyNote || 'Please fix your code and resubmit.'}
+                                        </div>` : ''}
+                                    <label style="font-size:0.85rem; font-weight:600; display:block; margin-bottom:0.4rem;">
+                                        Type your answer or code solution below (Press 'Tab' for indent, 'Ctrl+Enter' to submit):
+                                    </label>
+                                    <textarea class="workspace-textarea" id="input-${idx}" onkeydown="handleTextareaKeydown(event, ${idx})" placeholder="Write your code or answer here...">${t.savedAnswer || ''}</textarea>
+                                    <div class="workspace-footer">
+                                        <button class="btn-action btn-secondary" onclick="saveDraft(${idx})">Save Draft</button>
+                                        <button class="btn-action" onclick="submitTask(${idx})">Submit Answer</button>
+                                    </div>
+                                </div>
+                            ` : ''}
+
+                            ${(status === 'pending_review' || status === 'approved') ? `
+                                <div class="task-actions">
+                                    <button class="btn-action btn-secondary" onclick="toggleWorkspace(${idx})">
+                                        👁️ View Submitted Solution
+                                    </button>
+                                </div>
+                                <div class="workspace-area" id="workspace-${idx}">
+                                    <div class="submitted-code-preview">${escapeHtml(t.savedAnswer || 'No response recorded.')}</div>
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+                });
+
+                htmlContent += `</section>`;
+            }
+
+            container.innerHTML = htmlContent;
+        }
+
+        function toggleWorkspace(index) {
+            const workspace = document.getElementById(`workspace-${index}`);
+            if (workspace) {
+                workspace.classList.toggle('open');
+                if (workspace.classList.contains('open')) {
+                    const textarea = document.getElementById(`input-${index}`);
+                    if (textarea) textarea.focus();
+                }
+            }
+        }
+
+        function handleTextareaKeydown(event, index) {
+            const textarea = event.target;
+            if (event.key === 'Tab') {
+                event.preventDefault();
+                const start = textarea.selectionStart;
+                const end = textarea.selectionEnd;
+                textarea.value = textarea.value.substring(0, start) + "    " + textarea.value.substring(end);
+                textarea.selectionStart = textarea.selectionEnd = start + 4;
+            }
+            if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+                event.preventDefault();
+                submitTask(index);
+            }
+        }
+
+        function saveDraft(index) {
+            const username = localStorage.getItem('studentUsername');
+            const savedTasks = JSON.parse(localStorage.getItem('studentTasksList_' + username) || "[]");
+            const answerInput = document.getElementById(`input-${index}`);
+            if (answerInput && savedTasks[index]) {
+                savedTasks[index].savedAnswer = answerInput.value;
+                localStorage.setItem('studentTasksList_' + username, JSON.stringify(savedTasks));
+                alert('Draft saved successfully!');
+            }
+        }
+
+        function submitTask(index) {
+            const username = localStorage.getItem('studentUsername');
+            const savedTasks = JSON.parse(localStorage.getItem('studentTasksList_' + username) || "[]");
+            const answerInput = document.getElementById(`input-${index}`);
+            
+            if (answerInput && answerInput.value.trim() === "") {
+                alert('Please enter your answer before submitting!');
+                return;
+            }
+
+            if (savedTasks[index]) {
+                savedTasks[index].savedAnswer = answerInput.value;
+                savedTasks[index].completed = true;
+                savedTasks[index].status = 'pending_review';
+
+                localStorage.setItem('studentTasksList_' + username, JSON.stringify(savedTasks));
+                alert('Task submitted! Please wait for faculty review to unlock the next task.');
+                renderTasks();
+            }
+        }
+
+        function escapeHtml(text) {
+            return text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>
